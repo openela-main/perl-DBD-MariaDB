@@ -7,9 +7,12 @@
 %bcond_without perl_DBD_MariaDB_enables_net_ssleay_test
 %endif
 
+# mariadb is not built for %%{ix86}
+ExcludeArch: %{ix86}
+
 Name:           perl-DBD-MariaDB
 Version:        1.21
-Release:        16%{?dist}
+Release:        17%{?dist}
 Summary:        MariaDB and MySQL driver for the Perl5 Database Interface (DBI)
 License:        GPL+ or Artistic
 URL:            https://metacpan.org/release/DBD-MariaDB/
@@ -21,6 +24,9 @@ Patch0:         DBD-MariaDB-1.21-Run-test-setup-and-clean.patch
 # Fix test for changed value of mariadb_clientversion
 # mariadb-connector-c 3.2.x version number changed mariadb_clientversion to 3020x
 Patch1:         DBD-MariaDB-fix-mariadb-connector-c-32x-test.patch
+# Fix mysql_get_client_version() function for MariaDB Connector/C 3.1.10
+# and higher, in upstream since 1.22
+Patch2:         DBD-MariaDB-1.21-Fix-mysql_get_client_version-function.patch
 BuildRequires:  findutils
 BuildRequires:  gcc
 BuildRequires:  make
@@ -108,8 +114,9 @@ with "%{_libexecdir}/%{name}/test".
 
 %prep
 %setup -q -n DBD-MariaDB-%{version}
-%patch0 -p1
-%patch1 -p1
+%patch -P0 -p1
+%patch -P1 -p1
+%patch -P2 -p1
 cp %{SOURCE1} %{SOURCE2} t/
 
 # Help file to recognise the Perl scripts and normalize shebangs
@@ -174,6 +181,9 @@ make test %{?with_perl_DBD_MariaDB_enables_leak_test:EXTENDED_TESTING=1}
 %{_libexecdir}/%{name}
 
 %changelog
+* Wed Apr 02 2025 Jitka Plesnikova <jplesnik@redhat.com> - 1.21-17
+- Resolves: RHEL-85011
+
 * Thu Feb 17 2022 Jitka Plesnikova <jplesnik@redhat.com> - 1.21-16
 - Fix test for mariadb-connector-c 3.2.x
 
